@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ProjectPro</title>
+<meta name="claude:search" content="ProjectPro is a client project management demo with projects, tasks, a kanban board, milestones, time logs, clients, files, team and reports. Blue sidebar dashboard with sample data.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap');
+:root{--b:#0EA5E9;--l:#E0F2FE;--bg:#F6FBFF;--c:#fff;--t:#0C2D48;--m:#557086;--ln:#CFE6F7;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body.dark{--l:#123450;--bg:#08131F;--c:#0F2133;--t:#E8F4FD;--m:#93AFC6;--ln:#1E3A55}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+h1{font-size:22px;margin:0}h3{margin:0 0 8px}
+button,input,select{font:inherit;color:inherit;background:var(--c);border:1px solid var(--ln);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}.p{background:var(--b);border-color:var(--b);color:#06243A;font-weight:800}
+#app{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+nav{background:var(--l);padding:14px}nav b{font-size:19px;display:block;margin-bottom:12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none}nav button.on{background:var(--b);color:#06243A;font-weight:800}
+main{padding:18px;min-width:0}.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
+.box{background:var(--c);border:1px solid var(--ln);border-radius:8px;padding:14px;overflow-x:auto}.n{font-size:28px;font-weight:800}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln)}th{color:var(--m)}
+.bar{height:10px;background:var(--l);border-radius:5px;position:relative;margin:3px 0 9px}.bar i{position:absolute;height:100%;background:var(--b);border-radius:5px}
+.k{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:10px;overflow-x:auto}.card{background:var(--c);border:1px solid var(--ln);border-left:4px solid var(--b);border-radius:6px;padding:9px;margin-top:8px}
+.form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.login{max-width:340px;margin:12vh auto;display:grid;gap:10px}
+#toast{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--t);color:var(--bg);padding:10px 14px;border-radius:6px;display:none}
+textarea{width:100%;height:120px}
+@media(max-width:700px){#app{display:block}nav{display:flex;overflow-x:auto;gap:4px;padding:8px}nav b{display:none}nav button{width:auto;white-space:nowrap}}
+</style></head><body><div id="root"></div><div id="toast" role="status"></div>
+<script>
+const P=['Planning','In Progress','On Hold','Completed','Cancelled'],PR=['Critical','High','Medium','Low'],TS=['To do','In progress','Review','Done'],ROLES=['Project Manager','Developer','Designer','QA','Analyst'];
+// field: [key, label, type or options]
+const S={
+projects:['Projects',[['name','Name'],['client','Client','@clients'],['budget','Budget (₹)','number'],['spent','Spent (₹)','number'],['start','Start','date'],['end','End','date'],['status','Status',P]]],
+tasks:['Tasks',[['name','Task'],['project','Project','@projects'],['who','Assignee','@team'],['priority','Priority',PR],['due','Due','date'],['progress','Progress %','number'],['status','Status',TS]]],
+milestones:['Milestones',[['name','Milestone'],['project','Project','@projects'],['due','Due','date'],['status','Status',['Pending','Completed']]]],
+time:['Time tracking',[['task','Task','@tasks'],['who','Member','@team'],['hours','Hours','number'],['date','Date','date']]],
+clients:['Clients',[['name','Client'],['contact','Contact'],['email','Email','email'],['note','Last communication']]],
+files:['Files',[['name','File name'],['project','Project','@projects'],['size','Size']]],
+team:['Team',[['name','Name'],['role','Role',ROLES],['email','Email','email']]]};
+const row=(k,a)=>a.map((v,i)=>({id:k+i,...Object.fromEntries(S[k][1].map((f,j)=>[f[0],v[j]]))}));
+let D={
+projects:row('projects',[['Retail Web Store','Nila Traders',250000,140000,'2026-11-02','2027-01-30','In Progress'],['Clinic Booking App','CarePoint',180000,30000,'2026-12-10','2027-02-20','Planning'],['Brand Refresh','Kaveri Foods',90000,86000,'2026-10-05','2026-12-18','Completed']]),
+tasks:row('tasks',[['Design checkout','Retail Web Store','Priya','High','2026-12-30',60,'In progress'],['Payment testing','Retail Web Store','Arun','Critical','2027-01-05',0,'To do'],['Requirements sign-off','Clinic Booking App','Meena','Medium','2027-01-08',80,'Review'],['Logo handover','Brand Refresh','Priya','Low','2026-12-15',100,'Done']]),
+milestones:row('milestones',[['Design approved','Retail Web Store','2026-12-01','Completed'],['Beta launch','Retail Web Store','2027-01-15','Pending']]),
+time:row('time',[['Design checkout','Priya',6,'2026-12-24'],['Requirements sign-off','Meena',3,'2026-12-23']]),
+clients:row('clients',[['Nila Traders','Ravi','ravi@example.com','Asked for UPI support'],['CarePoint','Dr. Latha','latha@example.com','Kickoff call done'],['Kaveri Foods','Suresh','suresh@example.com','Final files delivered']]),
+files:row('files',[['wireframes.pdf','Retail Web Store','1.2 MB']]),
+team:row('team',[['Karthik','Project Manager','karthik@example.com'],['Arun','Developer','arun@example.com'],['Priya','Designer','priya@example.com'],['Meena','Analyst','meena@example.com']]),
+msgs:[],mail:[]};
+try{D=JSON.parse(localStorage.pp)||D}catch(e){}
+let user=null,view='dashboard',edit=null,q='';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.pp=JSON.stringify(D)}catch(e){}};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+function mail(m){D.mail.unshift(m);toast('Simulated email: '+m)}
+const can=k=>user.role=='Admin'||user.role=='PM'||(user.role=='Team Member'&&['tasks','time','files'].includes(k));
+const opts=(a,v)=>a.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('');
+const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>Nothing here yet. Add the first entry.</td></tr>'}</table>`;
+const bar=(label,w,left=0)=>`<div>${esc(label)}<div class="bar"><i style="left:${left}%;width:${Math.min(w,100-left)}%"></i></div></div>`;
+const box=(t,h)=>`<section class="box"><h3>${t}</h3>${h}</section>`;
+const hours=(f,v)=>D.time.filter(x=>x[f]==v).reduce((s,x)=>s+ +x.hours,0);
+function crud(k){const[,F]=S[k],e=D[k].find(x=>x.id==edit)||{};
+let h='';if(can(k))h=`<form class="form" onsubmit="add(event,'${k}')">${F.map(([n,l,t])=>{
+if(k=='files'&&n=='name'&&!edit)return'<input type="file" name="up" aria-label="Upload file" required>';
+if(k=='files'&&n=='size'&&!edit)return'';
+if(t){const o=Array.isArray(t)?t:t[0]=='@'?D[t.slice(1)].map(x=>x.name):null;if(o)return`<select name="${n}" aria-label="${l}">${opts(o,e[n])}</select>`}
+return`<input name="${n}" type="${t||'text'}" placeholder="${l}" title="${l}" value="${esc(e[n])}" min="0" required>`}).join('')}<button class="p">${edit?'Save changes':'Add'}</button></form>`;
+const rows=D[k].filter(x=>Object.values(x).join(' ').toLowerCase().includes(q.toLowerCase()));
+return h+box(S[k][0],table([...F.map(f=>f[1]),''],rows.map(x=>[...F.map(f=>esc(x[f[0]])),can(k)?`<button onclick="edit='${x.id}';draw()">Edit</button> <button onclick="del(this,'${k}','${x.id}')">Delete</button>`:''])))}
+function add(ev,k){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));
+if(o.up){o.name=o.up.name;o.size=(o.up.size/1024).toFixed(1)+' KB';delete o.up}
+if(edit)Object.assign(D[k].find(x=>x.id==edit),o);else D[k].push({id:k+Date.now(),...o});
+if(k=='tasks')mail(`${o.who} assigned "${o.name}"`);else toast(edit?'Changes saved':'Added');edit=null;save();draw()}
+function del(b,k,id){if(b.textContent!='Confirm delete'){b.textContent='Confirm delete';return}D[k]=D[k].filter(x=>x.id!=id);edit=null;save();draw()}
+function move(id,s){const t=D.tasks.find(x=>x.id==id);t.status=s;if(s=='Done')t.progress=100;save();draw()}
+const V={
+dashboard(){const open=D.tasks.filter(t=>t.status!='Done');return`<div class="g">${[['Projects',D.projects.length],['Open tasks',open.length],['Clients',D.clients.length],['Hours logged',D.time.reduce((s,x)=>s+ +x.hours,0)]].map(([a,b])=>box(a,`<div class="n">${b}</div>`)).join('')}</div><div class="g">
+${box('Task status',TS.map(s=>{const n=D.tasks.filter(t=>t.status==s).length;return bar(s+': '+n,n/(D.tasks.length||1)*100)}).join(''))}
+${box('Team workload (open tasks)',D.team.map(m=>{const n=open.filter(t=>t.who==m.name).length;return bar(m.name+': '+n,n*25)}).join(''))}
+${box('Upcoming deadlines',table(['Task','Due'],[...open].sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5).map(t=>[esc(t.name),t.due])))}
+${box('Client activity',D.clients.map(c=>`<p><b>${esc(c.name)}</b><br>${esc(c.note)}</p>`).join(''))}</div>`},
+kanban(){return`<div class="k">${TS.map(s=>`<div ondragover="event.preventDefault()" ondrop="move(event.dataTransfer.getData('t'),'${s}')"><h3>${s}</h3>${D.tasks.filter(t=>t.status==s).map(t=>`<div class="card" draggable="${can('tasks')}" ondragstart="event.dataTransfer.setData('t','${t.id}')"><b>${esc(t.name)}</b><br>${esc(t.who)}, ${t.priority}<br>${can('tasks')?`<select aria-label="Move task" onchange="move('${t.id}',this.value)">${opts(TS,s)}</select>`:''}</div>`).join('')}</div>`).join('')}</div>`},
+timeline(){const d=x=>Date.parse(x),a=Math.min(...D.projects.map(p=>d(p.start))),z=Math.max(...D.projects.map(p=>d(p.end))),r=z-a||1;return box('Project timeline',D.projects.map(p=>bar(`${p.name} (${p.start} to ${p.end})`,(d(p.end)-d(p.start))/r*100,(d(p.start)-a)/r*100)).join(''))},
+reports(){return`<div class="form">${['projects','tasks','time'].map(k=>`<button class="p" onclick="csv('${k}')">Export ${k} CSV</button>`).join('')}</div><div id="out"></div><div class="g">
+${box('Budget used',D.projects.map(p=>bar(`${p.name}: ₹${p.spent} of ₹${p.budget}`,p.spent/p.budget*100)).join(''))}
+${box('Hours by member',table(['Member','Hours'],D.team.map(m=>[esc(m.name),hours('who',m.name)])))}
+${box('Hours by task',table(['Task','Hours'],D.tasks.map(t=>[esc(t.name),hours('task',t.name)])))}</div>`},
+portal(){return box('Client portal',D.projects.map(p=>bar(`${p.name}: ${p.status}`,p.status=='Completed'?100:D.tasks.filter(t=>t.project==p.name).reduce((s,t,_,a)=>s+t.progress/a.length,0))).join('')+`<form class="form" onsubmit="event.preventDefault();D.msgs.push(user.role+': '+this.m.value);mail('New portal message');save();draw()"><input name="m" placeholder="Write a message" required><button class="p">Send message</button></form>${D.msgs.map(m=>`<p>${esc(m)}</p>`).join('')}`)+box('Simulated email log',D.mail.map(m=>`<p>${esc(m)}</p>`).join('')||'No emails sent yet.')}
+};
+function csv(k){const F=S[k][1],t=[F.map(f=>f[1]),...D[k].map(x=>F.map(f=>x[f[0]]))].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+$('#out').innerHTML=box(k+' report',`<textarea readonly>${esc(t)}</textarea><a download="${k}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(t)}">Download ${k}.csv</a>`)}
+function draw(){if(!user){$('#root').innerHTML=`<form class="login box" onsubmit="event.preventDefault();user={name:this.n.value,role:this.r.value};view=user.role=='Client'?'portal':'dashboard';draw()"><h1>ProjectPro</h1><span>Sign in or register for this demo. No password is needed or stored.</span><input name="n" placeholder="Your name" required><select name="r" aria-label="Role">${opts(['Admin','PM','Team Member','Client'])}</select><button class="p">Sign in</button></form>`;return}
+const nav=user.role=='Client'?['portal','timeline']:['dashboard','projects','tasks','kanban','milestones','time','timeline','clients','files','team','reports','portal'];
+const I={dashboard:'📊',projects:'📁',tasks:'✅',kanban:'🗂️',milestones:'🚩',time:'⏱️',timeline:'📅',clients:'🤝',files:'📎',team:'👥',reports:'📈',portal:'💬'};
+$('#root').innerHTML=`<div id="app"><nav><b>ProjectPro</b>${nav.map(n=>`<button class="${n==view?'on':''}" onclick="view='${n}';edit=null;q='';draw()">${I[n]} ${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</nav><main><div class="top"><h1>${view[0].toUpperCase()+view.slice(1)}</h1><span>${S[view]?`<input id="q" placeholder="Search" value="${esc(q)}" oninput="q=this.value;draw();const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length)"> `:''}<button onclick="document.body.classList.toggle('dark')">Dark mode</button> <button onclick="user=null;draw()">Sign out ${esc(user.name)}</button></span></div>${S[view]?crud(view):V[view]()}</main></div>`}
+draw();
+</script></body></html>
